@@ -1,0 +1,56 @@
+---
+import CircleCheck from '@lucide/astro/icons/circle-check';
+import MessageCircle from '@lucide/astro/icons/message-circle';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE, waLink, WA_DEFAULT_MESSAGE } from '../config';
+---
+<Base title={`Mensaje recibido · ${SITE.name}`} description="Gracias por escribir." noindex>
+  <Header home={false} />
+  <main id="contenido" class="section">
+    <div class="container thanks">
+      <CircleCheck size={64} stroke-width={1.5} class="thanks__icon" aria-hidden="true" />
+      <span class="overline">Mensaje recibido</span>
+      <h1>Gracias por escribirme</h1>
+      <p class="lead">
+        Revisaré su mensaje y me pondré en contacto con usted lo antes posible. Si su asunto es
+        urgente, escríbame directamente por WhatsApp.
+      </p>
+      <div class="thanks__actions">
+        <a class="btn btn--primary" href={waLink(WA_DEFAULT_MESSAGE)} target="_blank" rel="noopener" data-track="gracias">
+          <MessageCircle size={20} aria-hidden="true" /> Escribir por WhatsApp
+        </a>
+        <a class="btn btn--secondary" href="/">Volver al inicio</a>
+      </div>
+    </div>
+  </main>
+  <Footer home={false} />
+</Base>
+
+<script>
+  // Conversión principal para Google Analytics 4: envío del formulario.
+  const gtag = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
+  gtag?.('event', 'generate_lead', { form_name: 'contacto' });
+</script>
+
+<style>
+  .thanks {
+    max-width: 680px;
+    text-align: center;
+    padding-block: 32px;
+  }
+  .thanks :global(.thanks__icon) {
+    margin: 0 auto 24px;
+    color: var(--color-accent);
+  }
+  .thanks .lead {
+    margin: 20px 0 32px;
+  }
+  .thanks__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+  }
+</style>

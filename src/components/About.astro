@@ -1,0 +1,109 @@
+---
+import Portrait from './Portrait.astro';
+import { SITE } from '../config';
+
+const facts = [
+  SITE.yearsExperience && { value: `${SITE.yearsExperience}+`, label: 'años de experiencia' },
+  SITE.professionalCard && { value: 'T. P.', label: `Tarjeta profesional ${SITE.professionalCard}` },
+  { value: SITE.city, label: 'sede, con cobertura en todo el país' },
+  { value: 'Presencial', label: 'o virtual, según su caso' },
+].filter(Boolean) as { value: string; label: string }[];
+---
+<section class="section" id="quien-soy" aria-labelledby="about-title">
+  <div class="container about">
+    <div class="about__media">
+      <Portrait variant="about" />
+    </div>
+    <div class="about__copy">
+      <span class="overline">Quién soy</span>
+      <h2 id="about-title">Un abogado que le habla claro</h2>
+      <div class="about__text">
+        <p>
+          Soy abogado litigante con experiencia en derecho de familia, civil, empresarial y en
+          derecho público. He trabajado tanto con personas y familias como con empresas y entidades
+          del Estado. Eso me permite ver cada caso desde todos los ángulos: el humano, el procesal y
+          el estratégico.
+        </p>
+        <p>
+          Mi forma de ejercer es sencilla: le explico su situación en palabras claras, le digo qué
+          se puede lograr y qué no, y llevo su caso personalmente.
+        </p>
+      </div>
+      <dl class="about__facts">
+        {facts.map((f) => (
+          <div>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="about__sign">— {SITE.lawyer}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    display: grid;
+    gap: 56px;
+    align-items: center;
+  }
+  @media (max-width: 1023px) {
+    .about__media:has(:global(.portrait--empty)) {
+      display: none;
+    }
+  }
+  .about__media {
+    max-width: 420px;
+    width: calc(100% - 20px);
+    position: relative;
+    z-index: 0;
+  }
+  .about__text {
+    margin-top: 24px;
+    max-width: var(--prose);
+  }
+  .about__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 32px 0 24px;
+  }
+  .about__facts > div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 4px;
+    padding: 16px 20px;
+    border-left: 3px solid var(--color-accent);
+    background: var(--color-bg-alt);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+  .about__facts dt {
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--color-text-muted);
+  }
+  .about__facts dd {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--color-primary);
+  }
+  .about__sign {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: 18px;
+    color: var(--color-primary);
+  }
+  @media (min-width: 1024px) {
+    .about__facts dd {
+      font-size: 28px;
+    }
+    .about {
+      grid-template-columns: 5fr 7fr;
+      gap: 80px;
+    }
+  }
+</style>

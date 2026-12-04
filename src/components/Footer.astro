@@ -1,0 +1,92 @@
+---
+import Logo from './Logo.astro';
+import { SITE } from '../config';
+
+interface Props {
+  home?: boolean;
+}
+const { home = true } = Astro.props;
+const prefix = home ? '' : '/';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <Logo negative href={home ? '#inicio' : '/'} />
+      <p>
+        {SITE.legalName} · {SITE.tagline}<br />
+        {SITE.city}, Colombia
+      </p>
+    </div>
+    <nav aria-label="Pie de página">
+      <ul class="footer__links">
+        <li><a href={`${prefix}#servicios`}>Servicios</a></li>
+        <li><a href={`${prefix}#contacto`}>Contacto</a></li>
+        <li><a href="/politica-de-datos">Política de tratamiento de datos</a></li>
+      </ul>
+    </nav>
+    <div class="footer__contact">
+      <a href={`tel:${SITE.phoneE164}`} data-track="footer">{SITE.phoneDisplay}</a>
+      <a href={`mailto:${SITE.email}`} data-track="footer">{SITE.email}</a>
+    </div>
+  </div>
+  <div class="container footer__bottom">
+    <p>© {year} {SITE.name}. Todos los derechos reservados.</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--color-primary);
+    color: rgba(255, 255, 255, 0.8);
+    padding-top: 64px;
+    font-size: 15px;
+  }
+  .footer__grid {
+    display: grid;
+    gap: 32px;
+    padding-bottom: 40px;
+  }
+  @media (min-width: 900px) {
+    .footer__grid {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+  }
+  .footer__brand p {
+    margin: 20px 0 0;
+    line-height: 1.6;
+  }
+  .footer__links {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .footer a {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+  }
+  .footer a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+  .footer__contact {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+  .footer__bottom {
+    padding-block: 24px 96px;
+    border-top: 1px solid var(--color-primary-700);
+    font-size: 14px;
+  }
+  .footer__bottom p {
+    margin: 0;
+  }
+  @media (min-width: 1024px) {
+    .footer__bottom {
+      padding-bottom: 24px;
+    }
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+import { FAQS } from '../config';
+---
+<section class="section section--alt" id="preguntas" aria-labelledby="faq-title">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <span class="overline">Dudas comunes</span>
+      <h2 id="faq-title">Preguntas frecuentes</h2>
+    </div>
+    <div class="faq">
+      {FAQS.map((item, i) => (
+        <details class="faq__item" open={i === 0}>
+          <summary>
+            <span>{item.q}</span>
+            <ChevronDown size={22} aria-hidden="true" class="faq__chevron" />
+          </summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    max-width: 800px;
+    margin-inline: auto;
+    display: grid;
+    gap: 12px;
+  }
+  .faq__item {
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition: box-shadow 0.2s ease;
+  }
+  .faq__item[open] {
+    box-shadow: var(--shadow-card);
+    border-left: 3px solid var(--color-accent);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    font-family: var(--font-heading);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--color-primary);
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary :global(.faq__chevron) {
+    flex-shrink: 0;
+    color: var(--color-accent-text);
+    transition: transform 0.2s ease;
+  }
+  .faq__item[open] summary :global(.faq__chevron) {
+    transform: rotate(180deg);
+  }
+  .faq__item p {
+    margin: 0;
+    padding: 0 24px 24px;
+    color: var(--color-text);
+  }
+</style>

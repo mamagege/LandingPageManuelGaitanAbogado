@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import About from '../components/About.astro';
+import Services from '../components/Services.astro';
+import Method from '../components/Method.astro';
+import WhyMe from '../components/WhyMe.astro';
+import Faq from '../components/Faq.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppFloat from '../components/WhatsAppFloat.astro';
+import { SITE, SERVICES, FAQS } from '../config';
+
+const site = Astro.site ?? new URL('http://localhost:4321');
+const abs = (path: string) => new URL(path, site).href;
+
+const legalService = {
+  '@context': 'https://schema.org',
+  '@type': 'LegalService',
+  '@id': abs('/#organizacion'),
+  name: SITE.name,
+  alternateName: SITE.legalName,
+  slogan: SITE.tagline,
+  description: 'Abogado litigante en Bogotá: sucesiones, derecho de familia y asesoría empresarial.',
+  url: abs('/'),
+  logo: abs('/logo.png'),
+  image: abs('/og-image.jpg'),
+  telephone: SITE.phoneE164,
+  email: SITE.email,
+  address: {
+    '@type': 'PostalAddress',
+    ...(SITE.streetAddress ? { streetAddress: SITE.streetAddress } : {}),
+    addressLocality: SITE.city,
+    addressRegion: SITE.region,
+    addressCountry: SITE.country,
+  },
+  areaServed: { '@type': 'Country', name: 'Colombia' },
+  knowsLanguage: 'es',
+  founder: {
+    '@type': 'Person',
+    name: SITE.lawyer,
+    jobTitle: SITE.jobTitle,
+  },
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Servicios jurídicos',
+    itemListElement: SERVICES.map((s) => ({
+      '@type': 'OfferCatalog',
+      name: s.title,
+      itemListElement: s.items.map((item) => ({
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: item },
+      })),
+    })),
+  },
+  ...(SITE.sameAs.length ? { sameAs: SITE.sameAs } : {}),
+};
+
+const faqPage = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+<Base schema={[legalService, faqPage]}>
+  <Header />
+  <main id="contenido">
+    <Hero />
+    <About />
+    <Services />
+    <Method />
+    <WhyMe />
+    <Faq />
+    <Contact />
+  </main>
+  <Footer />
+  <WhatsAppFloat />
+</Base>

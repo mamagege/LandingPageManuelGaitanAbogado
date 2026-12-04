@@ -1,0 +1,65 @@
+---
+import Monogram from './Monogram.astro';
+import { SITE } from '../config';
+
+interface Props {
+  negative?: boolean;
+  href?: string;
+  /** Oculta el descriptor (para espacios estrechos, como el menú móvil). */
+  compact?: boolean;
+}
+const { negative = false, href = '/', compact = false } = Astro.props;
+---
+<a class:list={['logo', { 'logo--negative': negative }]} href={href} aria-label={`${SITE.name}, ir al inicio`}>
+  <Monogram size={44} variant={negative ? 'negative' : 'solid'} />
+  <span class="logo__text">
+    <span class="logo__name">Gaitán Cuesta</span>
+    {!compact && <span class="logo__desc">Abogados · Soluciones Jurídicas</span>}
+  </span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    min-width: 120px;
+  }
+  .logo__text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+  .logo__name {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+  }
+  .logo__desc {
+    margin-top: 4px;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .logo--negative .logo__name {
+    color: #fff;
+  }
+  .logo--negative .logo__desc {
+    color: rgba(255, 255, 255, 0.8);
+  }
+  @media (min-width: 1024px) {
+    .logo__name {
+      font-size: 22px;
+    }
+    .logo__desc {
+      font-size: 10.5px;
+    }
+  }
+</style>
