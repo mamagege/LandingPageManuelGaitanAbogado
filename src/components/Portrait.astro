@@ -1,0 +1,120 @@
+---
+/**
+ * Retrato del abogado.
+ * Para usar la foto real basta con guardarla como
+ *   src/assets/abogado-manuel-gaitan-bogota.jpg  (o .png / .webp)
+ * Astro la convierte a AVIF/WebP en varios tamaños. Mientras no exista,
+ * se muestra un bloque de marca en su lugar.
+ */
+import { Picture } from 'astro:assets';
+import Monogram from './Monogram.astro';
+import { SITE } from '../config';
+
+interface Props {
+  variant: 'hero' | 'about';
+  /** true solo para la imagen visible al cargar (hero): mejora el LCP. */
+  priority?: boolean;
+}
+const { variant, priority = false } = Astro.props;
+
+const found = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/abogado-manuel-gaitan-bogota.{jpg,jpeg,png,webp}',
+  { eager: true },
+);
+const photo = Object.values(found)[0]?.default;
+const alt = `${SITE.lawyer}, abogado litigante en ${SITE.city}`;
+---
+<figure class:list={['portrait', `portrait--${variant}`, { 'portrait--empty': !photo }]}>
+  {photo ? (
+    <Picture
+      src={photo}
+      alt={alt}
+      formats={['avif', 'webp']}
+      widths={[400, 800, 1200, 1600].filter((w) => w <= photo.width)}
+      sizes="(min-width: 1024px) 480px, 92vw"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      class="portrait__img"
+    />
+  ) : (
+    <div class="portrait__placeholder" role="img" aria-label={`${SITE.name}`}>
+      <Monogram size={variant === 'hero' ? 136 : 112} variant={variant === 'hero' ? 'negative' : 'solid'} />
+    </div>
+  )}
+  {variant === 'hero' && (
+    <figcaption class="portrait__caption">
+      <strong>{SITE.lawyer}</strong>
+      <span>{SITE.jobTitle} · {SITE.city}</span>
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .portrait {
+    position: relative;
+    margin: 0;
+  }
+  .portrait__img,
+  .portrait__placeholder {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-lg);
+    object-fit: cover;
+  }
+  .portrait__placeholder {
+    display: grid;
+    place-items: center;
+  }
+  .portrait--hero .portrait__placeholder {
+    background:
+      radial-gradient(circle at 70% 20%, rgba(232, 115, 26, 0.16), transparent 55%),
+      repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 14px),
+      var(--color-primary-700);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .portrait--about .portrait__placeholder {
+    background:
+      repeating-linear-gradient(135deg, rgba(15, 35, 64, 0.035) 0 2px, transparent 2px 14px),
+      var(--color-accent-soft);
+  }
+  .portrait--about::before {
+    /* Marco desplazado naranja */
+    content: '';
+    position: absolute;
+    inset: 20px -20px -20px 20px;
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-lg);
+    z-index: -1;
+  }
+  .portrait__caption {
+    position: absolute;
+    left: -16px;
+    bottom: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-width: 85%;
+    padding: 16px 20px;
+    background: #fff;
+    border-left: 4px solid var(--color-accent);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-hover);
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--color-text-muted);
+  }
+  .portrait__caption strong {
+    font-family: var(--font-heading);
+    font-size: 17px;
+    color: var(--color-primary);
+  }
+  @media (max-width: 1023px) {
+    .portrait__caption {
+      left: 16px;
+    }
+    /* Sin foto real, el bloque de marca no aporta en móvil: se oculta. */
+    .portrait--empty {
+      display: none;
+    }
+  }
+</style>

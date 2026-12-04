@@ -1,0 +1,136 @@
+---
+import MessageCircle from '@lucide/astro/icons/message-circle';
+import Check from '@lucide/astro/icons/check';
+import Portrait from './Portrait.astro';
+import { SITE, waLink, WA_DEFAULT_MESSAGE } from '../config';
+
+const trust = ['Atención directa', 'Cobertura nacional', 'Propuesta por escrito'];
+---
+<section class="hero on-dark" id="inicio" aria-labelledby="hero-title">
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      <span class="overline">Abogado litigante · {SITE.city}</span>
+      <h1 id="hero-title">Soluciones jurídicas claras para su familia y su empresa</h1>
+      <p class="hero__sub">
+        Soy {SITE.lawyer}, abogado litigante en {SITE.city}. Acompaño procesos de familia,
+        sucesiones y asesoría empresarial de principio a fin, con atención directa y en todo el país.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="#contacto">Agende su consulta</a>
+        <a
+          class="btn btn--secondary btn--on-dark"
+          href={waLink(WA_DEFAULT_MESSAGE)}
+          target="_blank"
+          rel="noopener"
+          data-track="hero"
+        >
+          <MessageCircle size={20} aria-hidden="true" />
+          Escríbame por WhatsApp
+        </a>
+      </div>
+      <ul class="hero__trust">
+        {trust.map((t) => (
+          <li><Check size={18} aria-hidden="true" />{t}</li>
+        ))}
+      </ul>
+    </div>
+    <div class="hero__media">
+      <Portrait variant="hero" priority />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    background: var(--color-primary);
+    color: #fff;
+    padding-block: 56px 72px;
+    overflow: hidden;
+  }
+  .hero::after {
+    /* Línea de acento inferior */
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--color-accent) 0 120px, transparent 120px);
+  }
+  .hero__grid {
+    display: grid;
+    gap: 48px;
+    align-items: center;
+  }
+  .hero h1 {
+    color: #fff;
+  }
+  .hero__sub {
+    max-width: 600px;
+    margin: 24px 0 32px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .hero__trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    margin: 40px 0 0;
+    padding: 24px 0 0;
+    border-top: 1px solid var(--color-primary-700);
+    list-style: none;
+    font-size: 15px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+  }
+  .hero__trust li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero__trust :global(svg) {
+    color: var(--color-accent);
+  }
+  @media (max-width: 1023px) {
+    .hero__media:has(:global(.portrait--empty)) {
+      display: none;
+    }
+  }
+  .hero__media {
+    max-width: 440px;
+    width: 100%;
+    justify-self: center;
+  }
+
+  @media (max-width: 639px) {
+    .hero__actions .btn {
+      width: 100%;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero {
+      min-height: calc(90vh - var(--header-h));
+      display: flex;
+      align-items: center;
+      padding-block: 80px;
+    }
+    .hero__grid {
+      grid-template-columns: 7fr 5fr;
+      gap: 64px;
+    }
+    .hero__sub {
+      font-size: 20px;
+    }
+    .hero__media {
+      justify-self: end;
+    }
+  }
+</style>

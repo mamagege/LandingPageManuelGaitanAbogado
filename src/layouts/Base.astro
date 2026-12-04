@@ -1,0 +1,107 @@
+---
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource/playfair-display/latin-600.css';
+import '@fontsource/playfair-display/latin-700.css';
+import '../styles/global.css';
+import { SITE } from '../config';
+// Fuentes del primer pantallazo: se precargan para mejorar el LCP.
+import playfair700 from '@fontsource/playfair-display/files/playfair-display-latin-700-normal.woff2?url';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** true en páginas que no deben aparecer en Google (gracias, 404). */
+  noindex?: boolean;
+  /** Objetos Schema.org adicionales para esta página. */
+  schema?: Record<string, unknown>[];
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  noindex = false,
+  schema = [],
+} = Astro.props;
+
+const site = Astro.site ?? new URL('http://localhost:4321');
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL('/og-image.jpg', site).href;
+const gaId = import.meta.env.PUBLIC_GA_ID;
+---
+
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="preload" href={playfair700} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0F2340" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- Open Graph: vista previa al compartir el enlace (WhatsApp, Facebook, LinkedIn) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE.name} · ${SITE.tagline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+
+    {
+      gaId && (
+        <>
+          <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} />
+          <script is:inline define:vars={{ gaId }}>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              dataLayer.push(arguments);
+            }
+            window.gtag = gtag;
+            gtag('js', new Date());
+            gtag('config', gaId);
+          </script>
+        </>
+      )
+    }
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <slot />
+
+    <script>
+      // Medición de conversiones en Google Analytics 4 (solo si PUBLIC_GA_ID está definido).
+      type Gtag = (...args: unknown[]) => void;
+      document.addEventListener('click', (event) => {
+        const gtag = (window as unknown as { gtag?: Gtag }).gtag;
+        if (!gtag) return;
+        const link = (event.target as Element | null)?.closest('a');
+        if (!link) return;
+        const href = link.getAttribute('href') ?? '';
+        const location = link.dataset.track ?? 'sin_ubicacion';
+        if (href.startsWith('https://wa.me/')) {
+          gtag('event', 'whatsapp_click', { link_location: location });
+        } else if (href.startsWith('tel:')) {
+          gtag('event', 'phone_click', { link_location: location });
+        } else if (href.startsWith('mailto:')) {
+          gtag('event', 'email_click', { link_location: location });
+        }
+      });
+    </script>
+  </body>
+</html>

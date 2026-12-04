@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config';
+---
+<Base title={`Página no encontrada · ${SITE.name}`} description="La página que busca no existe." noindex>
+  <Header home={false} />
+  <main id="contenido" class="section">
+    <div class="container" style="max-width: 680px; text-align: center;">
+      <span class="overline">Error 404</span>
+      <h1>No encontramos esta página</h1>
+      <p class="lead" style="margin: 20px 0 32px;">Es posible que el enlace haya cambiado.</p>
+      <a class="btn btn--primary" href="/">Ir al inicio</a>
+    </div>
+  </main>
+  <Footer home={false} />
+</Base>

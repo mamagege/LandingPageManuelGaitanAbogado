@@ -1,0 +1,269 @@
+---
+import Menu from '@lucide/astro/icons/menu';
+import X from '@lucide/astro/icons/x';
+import MessageCircle from '@lucide/astro/icons/message-circle';
+import Phone from '@lucide/astro/icons/phone';
+import Logo from './Logo.astro';
+import { NAV, SITE, waLink, WA_DEFAULT_MESSAGE } from '../config';
+
+interface Props {
+  /** En páginas internas las anclas apuntan a la portada. */
+  home?: boolean;
+}
+const { home = true } = Astro.props;
+const prefix = home ? '' : '/';
+---
+<header class="header" data-header>
+  <div class="container header__inner">
+    <Logo />
+
+    <nav class="nav" aria-label="Principal">
+      <ul class="nav__list">
+        {NAV.map((item) => (
+          <li><a href={`${prefix}${item.href}`}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <a class="btn btn--primary header__cta" href={`${prefix}#contacto`}>Agende su consulta</a>
+
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="menu-movil"
+      data-menu-open
+    >
+      <Menu size={26} aria-hidden="true" />
+      <span class="sr-only">Abrir menú</span>
+    </button>
+  </div>
+</header>
+
+<div class="drawer" id="menu-movil" data-drawer hidden>
+  <div class="drawer__backdrop" data-menu-close></div>
+  <div class="drawer__panel" role="dialog" aria-modal="true" aria-label="Menú">
+    <div class="drawer__top">
+      <Logo negative compact />
+      <button class="drawer__close" type="button" data-menu-close>
+        <X size={26} aria-hidden="true" />
+        <span class="sr-only">Cerrar menú</span>
+      </button>
+    </div>
+    <nav aria-label="Menú móvil">
+      <ul class="drawer__list">
+        {NAV.map((item) => (
+          <li><a href={`${prefix}${item.href}`} data-menu-link>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="drawer__actions">
+      <a class="btn btn--primary btn--block" href={`${prefix}#contacto`} data-menu-link>Agende su consulta</a>
+      <a class="btn btn--secondary btn--on-dark btn--block" href={waLink(WA_DEFAULT_MESSAGE)} target="_blank" rel="noopener" data-track="menu_movil">
+        <MessageCircle size={20} aria-hidden="true" /> WhatsApp
+      </a>
+      <a class="drawer__phone" href={`tel:${SITE.phoneE164}`} data-track="menu_movil">
+        <Phone size={18} aria-hidden="true" /> {SITE.phoneDisplay}
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #fff;
+    transition: box-shadow 0.25s ease;
+  }
+  .header.is-scrolled {
+    box-shadow: 0 2px 16px rgba(15, 35, 64, 0.1);
+  }
+  .header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    height: var(--header-h);
+  }
+  .nav,
+  .header__cta {
+    display: none;
+  }
+  .nav__list {
+    display: flex;
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .nav__list a {
+    position: relative;
+    padding: 8px 0;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+  .nav__list a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    height: 2px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s ease;
+  }
+  .nav__list a:hover::after {
+    transform: scaleX(1);
+  }
+  .header__cta {
+    min-height: 46px;
+    padding: 12px 22px;
+  }
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-right: -8px;
+    border: 0;
+    background: transparent;
+    color: var(--color-primary);
+    cursor: pointer;
+  }
+
+  @media (min-width: 1100px) {
+    .nav,
+    .header__cta {
+      display: block;
+    }
+    .header__cta {
+      display: inline-flex;
+    }
+    .menu-toggle {
+      display: none;
+    }
+  }
+
+  /* Panel lateral móvil */
+  .drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+  }
+  .drawer[hidden] {
+    display: none;
+  }
+  .drawer__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 35, 64, 0.5);
+  }
+  .drawer__panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    width: min(360px, 88vw);
+    padding: 16px 24px 32px;
+    background: var(--color-primary);
+    color: #fff;
+    overflow-y: auto;
+    animation: slide-in 0.25s ease;
+  }
+  @keyframes slide-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  .drawer__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    margin-bottom: 24px;
+  }
+  .drawer__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-right: -12px;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+  }
+  .drawer__list {
+    margin: 0 0 32px;
+    padding: 0;
+    list-style: none;
+  }
+  .drawer__list a {
+    display: block;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--color-primary-700);
+    font-size: 18px;
+    font-weight: 500;
+    color: #fff;
+    text-decoration: none;
+  }
+  .drawer__list a:hover {
+    color: var(--color-accent);
+  }
+  .drawer__actions {
+    display: grid;
+    gap: 12px;
+    margin-top: auto;
+  }
+  .drawer__phone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const drawer = document.querySelector<HTMLElement>('[data-drawer]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+
+  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  if (drawer && openBtn) {
+    const open = () => {
+      drawer.hidden = false;
+      openBtn.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      drawer.querySelector<HTMLElement>('[data-menu-close]:not(.drawer__backdrop)')?.focus();
+    };
+    const close = () => {
+      drawer.hidden = true;
+      openBtn.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      openBtn.focus();
+    };
+    openBtn.addEventListener('click', open);
+    drawer.querySelectorAll('[data-menu-close], [data-menu-link]').forEach((el) =>
+      el.addEventListener('click', close),
+    );
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !drawer.hidden) close();
+    });
+  }
+</script>

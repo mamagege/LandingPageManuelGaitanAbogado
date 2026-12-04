@@ -1,0 +1,78 @@
+---
+import UserRoundCheck from '@lucide/astro/icons/user-round-check';
+import Landmark from '@lucide/astro/icons/landmark';
+import Globe from '@lucide/astro/icons/globe';
+import FileText from '@lucide/astro/icons/file-text';
+import { REASONS } from '../config';
+
+const icons = {
+  'user-round-check': UserRoundCheck,
+  landmark: Landmark,
+  globe: Globe,
+  'file-text': FileText,
+};
+---
+<section class="section section--dark" aria-labelledby="why-title">
+  <div class="container">
+    <div class="section-head section-head--center">
+      <span class="overline">Compromiso</span>
+      <h2 id="why-title">Por qué elegirme</h2>
+    </div>
+    <ul class="reasons">
+      {REASONS.map((r) => {
+        const Icon = icons[r.icon];
+        return (
+          <li class="reason">
+            <span class="reason__icon"><Icon size={28} stroke-width={1.75} aria-hidden="true" /></span>
+            <h3>{r.title}</h3>
+            <p>{r.text}</p>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .reasons {
+    display: grid;
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 640px) {
+    .reasons {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .reasons {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .reason {
+    padding: 32px 28px;
+    background: var(--color-primary-700);
+    border-radius: var(--radius-md);
+    border-top: 3px solid var(--color-accent);
+  }
+  .reason__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 20px;
+    border-radius: 50%;
+    background: rgba(232, 115, 26, 0.12);
+    color: var(--color-accent);
+  }
+  .reason h3 {
+    font-size: 21px;
+    margin-bottom: 10px;
+  }
+  .reason p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.82);
+  }
+</style>
